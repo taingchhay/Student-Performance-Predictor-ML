@@ -38,7 +38,10 @@ def check_student_form():
             "When in the term?",
             ["Early in term (no G1, G2)", "Mid-term (with G1, G2)"],
             horizontal=True,
-            help="Early in term uses only background information. Mid-term also uses the first two grades.",
+            help=(
+                "Early in term uses only background information. "
+                "Mid-term also uses the first two grades."
+            ),
         )
         == "Mid-term (with G1, G2)"
     )
@@ -48,15 +51,31 @@ def check_student_form():
     with c1:
         school = st.selectbox("School", list(SCHOOLS))
         age = st.number_input("Age", min_value=15, max_value=22, value=17)
-        studytime = st.select_slider("Weekly study time", options=[1, 2, 3, 4], value=2,
-                                     help="1 = <2 h, 2 = 2-5 h, 3 = 5-10 h, 4 = >10 h")
-        failures = st.number_input("Past class failures", min_value=0, max_value=4, value=0)
+        studytime = st.select_slider(
+            "Weekly study time",
+            options=[1, 2, 3, 4],
+            value=2,
+            help="1 = <2 h, 2 = 2-5 h, 3 = 5-10 h, 4 = >10 h",
+        )
+        failures = st.number_input(
+            "Past class failures", min_value=0, max_value=4, value=0
+        )
     with c2:
-        absences = st.number_input("Absences this year", min_value=0, max_value=93, value=4)
-        goout = st.select_slider("Goes out with friends", options=[1, 2, 3, 4, 5], value=3,
-                                 help="1 = very low, 5 = very high")
-        medu = st.select_slider("Mother's education", options=[0, 1, 2, 3, 4], value=2)
-        fedu = st.select_slider("Father's education", options=[0, 1, 2, 3, 4], value=2)
+        absences = st.number_input(
+            "Absences this year", min_value=0, max_value=93, value=4
+        )
+        goout = st.select_slider(
+            "Goes out with friends",
+            options=[1, 2, 3, 4, 5],
+            value=3,
+            help="1 = very low, 5 = very high",
+        )
+        medu = st.select_slider(
+            "Mother's education", options=[0, 1, 2, 3, 4], value=2
+        )
+        fedu = st.select_slider(
+            "Father's education", options=[0, 1, 2, 3, 4], value=2
+        )
     with c3:
         higher = yes_no("Plans to go to university (higher)")
         internet = yes_no("Internet at home")

@@ -14,9 +14,9 @@ from src.config import (
     N_FOLDS,
     PROCESSED_DATA,
     SEED,
-    TEST_FOLD,
     TARGET_FAIL,
     TARGET_GRADE,
+    TEST_FOLD,
     feature_columns,
 )
 
@@ -65,17 +65,25 @@ def cv_splits(X_train, fail_train, groups_train):
     """5 folds for cross validation inside the training set, also split by student.
 
     Use as:
-        cross_val_score(model, X_train, y, cv=cv_splits(X_train, fail_train, groups_train))
+        cv = cv_splits(X_train, fail_train, groups_train)
+        cross_val_score(model, X_train, y, cv=cv)
     """
     cv = StratifiedGroupKFold(n_splits=N_FOLDS, shuffle=True, random_state=SEED)
     return list(cv.split(X_train, fail_train, groups_train))
 
 
 def describe_split(X_train, X_test, fail_train, fail_test):
-    """Small table of the checks from the task sheet (row counts, fail rate, overlap)."""
+    """Small table of the checks from the task sheet (rows, fail rate)."""
     return pd.DataFrame(
         [
-            {"part": "train", "rows": len(X_train), "fail_rate": round(float(fail_train.mean()), 3)},
-            {"part": "test", "rows": len(X_test), "fail_rate": round(float(fail_test.mean()), 3)},
+            {
+                "part": part,
+                "rows": len(X),
+                "fail_rate": round(float(fail.mean()), 3),
+            }
+            for part, X, fail in (
+                ("train", X_train, fail_train),
+                ("test", X_test, fail_test),
+            )
         ]
     )

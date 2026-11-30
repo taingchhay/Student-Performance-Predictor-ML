@@ -1,4 +1,4 @@
-"""One function for the app: student details -> grade, pass/fail and chance of failing (T10).
+"""Student details -> grade, pass/fail and chance of failing (T10).
 
 The models are trained and saved by Parts 3 and 4 (T14, T18). Nothing is learned
 here: this module only fills in the answers the web form does not ask, sends the
@@ -64,9 +64,12 @@ def to_row(details, columns):
 
 def _model_columns(model):
     """Feature columns a saved model expects, in order."""
-    if hasattr(model, "feature_names_in_"):
-        return list(model.feature_names_in_)
-    raise ValueError("The saved model was not trained on a DataFrame, cannot read its columns.")
+    if not hasattr(model, "feature_names_in_"):
+        raise ValueError(
+            "The saved model was not trained on a DataFrame; "
+            "cannot read its column names."
+        )
+    return list(model.feature_names_in_)
 
 
 def predict_student(details, with_grades=False):

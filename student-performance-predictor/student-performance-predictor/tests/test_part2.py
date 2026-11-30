@@ -15,16 +15,18 @@ from src.data.preprocess import feature_names, make_preprocessor
 from src.data.split import cv_splits, get_split, load_processed
 
 needs_data = pytest.mark.skipif(
-    not PROCESSED_DATA.exists(), reason=f"{PROCESSED_DATA} missing (Part 1, T05)"
+    not PROCESSED_DATA.exists(),
+    reason=f"{PROCESSED_DATA} missing (Part 1, T05)",
 )
 needs_models = pytest.mark.skipif(
-    not all(p.exists() for p in model_paths(False)), reason="saved models missing (T14, T18)"
+    not all(p.exists() for p in model_paths(False)),
+    reason="saved models missing (T14, T18)",
 )
 
 
 @needs_data
 def test_split_is_by_student():
-    X_train, X_test, grade_train, grade_test, fail_train, fail_test, groups_train = get_split(
+    X_train, X_test, grade_train, _, fail_train, fail_test, groups_train = get_split(
         with_grades=True
     )
     assert len(X_train) == 835 and len(X_test) == 209
@@ -57,14 +59,22 @@ def test_cv_folds_are_grouped():
     folds = cv_splits(X_train, fail_train, groups_train)
     assert len(folds) == 5
     for train_idx, valid_idx in folds:
-        assert set(groups_train.iloc[train_idx]).isdisjoint(set(groups_train.iloc[valid_idx]))
+        train_students = set(groups_train.iloc[train_idx])
+        valid_students = set(groups_train.iloc[valid_idx])
+        assert train_students.isdisjoint(valid_students)
 
 
 @needs_models
 def test_predict_output_shape():
     from src.predict import predict_student
 
-    details = {"school": "GP", "subject": "math", "age": 18, "studytime": 2, "failures": 0}
+    details = {
+        "school": "GP",
+        "subject": "math",
+        "age": 18,
+        "studytime": 2,
+        "failures": 0,
+    }
     result = predict_student(details)
     assert set(result) == {"grade", "fail", "p_fail"}
     assert 0 <= result["grade"] <= 20

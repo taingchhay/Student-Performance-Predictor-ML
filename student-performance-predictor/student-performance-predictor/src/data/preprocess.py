@@ -13,15 +13,20 @@ def make_preprocessor(X):
     """Build an unfitted ColumnTransformer for the columns of X.
 
     Numbers -> StandardScaler, so absences (0-32) don't overpower studytime (1-4).
-    Text    -> OneHotEncoder; yes/no columns become one 0/1 column (drop="if_binary").
-               Unknown values at prediction time become all zeros (handle_unknown="ignore").
+    Text    -> OneHotEncoder; yes/no columns become one 0/1 column
+               (drop="if_binary"). Unknown values at prediction time become all
+               zeros (handle_unknown="ignore").
     """
     num_cols = X.select_dtypes(include="number").columns
     text_cols = X.select_dtypes(exclude="number").columns
     return ColumnTransformer(
         [
             ("num", StandardScaler(), num_cols),
-            ("text", OneHotEncoder(drop="if_binary", handle_unknown="ignore"), text_cols),
+            (
+                "text",
+                OneHotEncoder(drop="if_binary", handle_unknown="ignore"),
+                text_cols,
+            ),
         ]
     )
 
